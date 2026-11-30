@@ -57,6 +57,9 @@ dialog::backdrop{background:#000a}.modalhead{display:flex;justify-content:space-
 .stat.total{border-color:#2e946d;background:#10251f;margin:0 0 10px}.stat.total .num{font-size:30px}.stat.total .sub{margin-top:4px}
 .pill.tot{background:#10251f;border-color:#2e946d;color:#bff0da;font-weight:600}
 .todaybar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}.todaybar .tl{min-width:220px;flex:1}.todaybar .big{font-weight:650}.todaybar .warn{color:var(--yellow)}.todaybar .btns{display:flex;gap:8px;flex-wrap:wrap}
+.settings{padding:0}.settings>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 14px;font-weight:650}
+.settings>summary::-webkit-details-marker{display:none}.settings>summary::after{content:'▾';color:var(--muted);margin-left:auto;transition:transform .15s}.settings[open]>summary::after{transform:rotate(180deg)}
+.settings>.grid,.settings>.note{margin-left:14px;margin-right:14px}.settings>.note{margin-bottom:14px}.settings>.grid{margin-top:2px}
 @media(max-width:750px){.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.months{grid-template-columns:1fr}.day{min-height:60px}}
 @media(max-width:380px){.wrap{padding:14px 9px 35px}.month{padding:9px}.days,.week{gap:3px}.day{padding:4px;min-height:56px}.day .tag,.day .money{font-size:9px}.checks{grid-template-columns:1fr}}
 </style>
@@ -73,7 +76,7 @@ dialog::backdrop{background:#000a}.modalhead{display:flex;justify-content:space-
 
   <section class="panel todaybar" id="todayBar"></section>
 
-  <section class="panel">
+  <details class="panel settings" id="settings"><summary><span>⚙ Настройки</span><span class="sub" id="setBrief"></span></summary>
     <div class="grid">
       <div><label for="anchor">Дата первой рабочей смены</label><input id="anchor" type="date"></div>
       <div><label for="workDays">Рабочих дней подряд</label><input id="workDays" type="number" min="1" max="31" value="4"></div>
@@ -85,7 +88,7 @@ dialog::backdrop{background:#000a}.modalhead{display:flex;justify-content:space-
       <div style="display:flex;align-items:end"><button class="primary" id="apply" style="width:100%">Применить график</button></div>
     </div>
     <div class="note">Укажи дату, когда начинается первый блок рабочих смен. Например, при графике 4×4 приложение повторит 4 рабочих дня и 4 выходных. Тип смены (день/ночь) можно поменять у любого дня. Чаевые вносятся по дням (нажми на день) и суммируются. Смена ставки действует с текущего месяца, прошлые месяцы не пересчитываются.</div>
-  </section>
+  </details>
 
   <div class="stats">
     <div class="stat"><div class="hint" id="h1">Смен</div><div class="num" id="totalShifts">0</div></div>
@@ -288,6 +291,7 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
    $('h5').innerHTML=`Итого за месяц · <b>${mn}</b> · ЗП + чаевые`;$('totalAll').textContent=money(cur.salary+cur.tips,c);
    if(cur.cN&&cur.shifts>cur.cN){const avg=cur.cTips/cur.cN,fc=cur.salary+cur.cTips+(cur.shifts-cur.cN)*avg;$('forecast').textContent=`Прогноз на конец месяца: ≈ ${money(fc,c)} (при средних чаевых ${money(avg,c)} за смену)`}else $('forecast').textContent='';
    renderToday(c);
+   $('setBrief').textContent=`${c.work}/${c.off} · ${c.hours} ч · ${num(histRate(curMk,c))} ${c.currency}/ч`;
    // история: 6 прошлых месяцев
    const hist=$('history');hist.innerHTML='';const tot={};
    for(let i=1;i<=6;i++){
